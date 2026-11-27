@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💻 Laboratórios Práticos • Tema 04 — Análise de Requisitos</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+  background:linear-gradient(135deg,#0a0f1e 0%,#1e1b4b 55%,#0c4a6e 100%);
+  min-height:100vh;padding:24px 16px 80px;color:#1e293b;}
+.container{max-width:1100px;margin:0 auto;}
+.header{text-align:center;margin-bottom:24px;padding:32px 20px;background:#fff;
+  border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.45);}
+.header h1{font-size:1.8rem;color:#0f172a;margin-bottom:8px;}
+.header h1 span{color:#0284c7;}
+.header p{color:#64748b;font-size:.94rem;max-width:760px;margin:0 auto;line-height:1.55;}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;}
+.badges span{background:#0284c7;color:#fff;padding:4px 14px;border-radius:30px;
+  font-weight:700;font-size:.72rem;letter-spacing:.5px;}
+.badges span.roxo{background:#7c3aed;}
+.badges span.verde{background:#10b981;}
+.badges span.laranja{background:#ea580c;}
+.filtros{display:flex;gap:6px;overflow-x:auto;padding:8px 4px;margin-bottom:20px;
+  background:#fff;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.1);}
+.filtro-btn{background:#f8fafc;color:#64748b;border:1px solid #cbd5e1;
+  padding:8px 16px;border-radius:30px;font-size:.78rem;font-weight:700;
+  cursor:pointer;white-space:nowrap;transition:.2s;font-family:inherit;}
+.filtro-btn:hover{color:#0284c7;border-color:#0284c7;}
+.filtro-btn.active{background:#0284c7;color:#fff;border-color:#0284c7;}
+.lab{background:#fff;border-radius:20px;padding:28px;margin-bottom:24px;
+  box-shadow:0 10px 30px rgba(0,0,0,.15);scroll-margin-top:20px;}
+.lab-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;
+  padding-bottom:14px;border-bottom:2px solid #f1f5f9;}
+.lab-num{background:#0284c7;color:#fff;padding:4px 12px;border-radius:8px;
+  font-size:.72rem;font-weight:900;letter-spacing:.5px;}
+.lab-num.roxo{background:#7c3aed;}
+.lab-num.verde{background:#10b981;}
+.lab-head h2{font-size:1.3rem;color:#0f172a;flex:1;min-width:200px;}
+.lab-head .categoria{font-size:.68rem;background:#f0f9ff;color:#0284c7;
+  padding:3px 10px;border-radius:20px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;}
+.lab p.desc{color:#64748b;font-size:.9rem;line-height:1.6;margin-bottom:14px;}
+.lab-actions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.lab-actions button{background:#f8fafc;border:1px solid #cbd5e1;color:#475569;
+  padding:6px 14px;border-radius:6px;font-size:.75rem;font-weight:700;
+  cursor:pointer;font-family:inherit;transition:.2s;}
+.lab-actions button:hover{background:#0284c7;color:#fff;border-color:#0284c7;}
+.code-box{background:#0f172a;border-radius:12px;padding:16px 18px;margin-bottom:14px;
+  overflow-x:auto;max-height:420px;overflow-y:auto;display:none;}
+.code-box.show{display:block;}
+.code-box pre{color:#e2e8f0;font-family:'Courier New',monospace;font-size:.78rem;
+  line-height:1.55;white-space:pre;margin:0;}
+.code-box::-webkit-scrollbar{width:8px;height:8px;}
+.code-box::-webkit-scrollbar-thumb{background:#334155;border-radius:4px;}
+.preview-frame{background:#f8fafc;border:2px dashed #cbd5e1;border-radius:12px;
+  padding:8px;margin-bottom:14px;overflow:hidden;display:none;}
+.preview-frame.show{display:block;}
+.preview-frame iframe{width:100%;min-height:440px;border:none;border-radius:8px;background:#fff;}
+.conceitos{background:#f0f9ff;border-left:5px solid #0284c7;border-radius:10px;
+  padding:14px 18px;font-size:.86rem;color:#334155;line-height:1.7;}
+.conceitos h4{font-size:.78rem;color:#0369a1;text-transform:uppercase;
+  letter-spacing:.5px;margin-bottom:8px;font-weight:900;}
+.conceitos ul{padding-left:20px;margin-bottom:8px;}
+.conceitos li{margin-bottom:4px;}
+.conceitos .observar{background:#fff;border-radius:8px;padding:10px 14px;margin-top:10px;
+  border-left:3px solid #10b981;}
+.conceitos .observar h5{font-size:.74rem;color:#15803d;text-transform:uppercase;
+  letter-spacing:.5px;margin-bottom:6px;font-weight:900;}
+.projeto-card{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;
+  border-radius:20px;padding:28px;margin-bottom:24px;box-shadow:0 10px 30px rgba(124,58,237,.4);}
+.projeto-card h2{font-size:1.3rem;margin-bottom:10px;display:flex;align-items:center;gap:10px;}
+.projeto-card p{font-size:.9rem;line-height:1.6;margin-bottom:16px;color:#f3e8ff;}
+.projeto-card .botoes{display:flex;gap:10px;flex-wrap:wrap;}
+.projeto-card .botoes a{display:inline-flex;align-items:center;gap:8px;
+  background:#fff;color:#7c3aed;padding:10px 20px;border-radius:30px;
+  text-decoration:none;font-weight:800;font-size:.86rem;transition:.2s;}
+.projeto-card .botoes a:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.3);}
+.projeto-card .botoes a.sec{background:rgba(255,255,255,.2);color:#fff;
+  border:1px solid rgba(255,255,255,.4);}
+.projeto-card .botoes a.sec:hover{background:rgba(255,255,255,.3);}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);
+  background:#16a34a;color:#fff;padding:12px 24px;border-radius:30px;font-weight:800;
+  font-size:.88rem;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .3s;z-index:999;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+code{background:#e2e8f0;color:#0369a1;padding:2px 6px;border-radius:4px;font-family:'Courier New',monospace;font-size:.88em;font-weight:bold;}
+@media (max-width:720px){
+  .lab{padding:18px 14px;}
+  .lab-head h2{font-size:1.1rem;}
+  .code-box{max-height:360px;}
+  .preview-frame iframe{min-height:480px;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="header">
+    <h1>💻 Laboratórios Práticos <span>• Tema 04</span></h1>
+    <p>Análise de Requisitos — 8 mini-projetos interativos posicionados em <strong>dois níveis</strong>: nos Labs 01–04 você classifica e julga (papel de analista); nos Labs 05–08 você visualiza modelos e glossário (papel de consulta). Cada um traz Preview, Copiar, OneCompiler e Baixar.</p>
+    <div class="badges">
+      <span>👥 Stakeholders</span>
+      <span class="roxo">📝 Histórias</span>
+      <span>🎯 MoSCoW</span>
+      <span class="verde">✅ Verificação</span>
+      <span class="laranja">📐 Modelagem</span>
+      <span class="roxo">🏃 Ágil</span>
+    </div>
+  </header>
+
+  <nav class="filtros">
+    <button type="button" class="filtro-btn active" data-filtro="todos">🌟 Todos os 8</button>
+    <button type="button" class="filtro-btn" data-filtro="stake">👥 Stakeholders</button>
+    <button type="button" class="filtro-btn" data-filtro="hist">📝 Histórias</button>
+    <button type="button" class="filtro-btn" data-filtro="prio">🎯 Priorização</button>
+    <button type="button" class="filtro-btn" data-filtro="val">✅ Validação</button>
+    <button type="button" class="filtro-btn" data-filtro="model">📐 Modelagem</button>
+  </nav>
+
+  <main id="labs-container">
+
+    <!-- LAB 01 -->
+    <article class="lab" id="lab01" data-categoria="stake">
+      <div class="lab-head">
+        <span class="lab-num">LAB 01 — ATIVO</span>
+        <h2>Classifique o stakeholder — app de delivery do bairro</h2>
+        <span class="categoria">Stakeholders</span>
+      </div>
+      <p class="desc"><strong>Agora você classifica.</strong> Escolha a categoria correta de cada stakeholder (primário, secundário, interno ou externo) e clique em "Verificar". A apostila classifica primário = impacto direto, secundário = impacto indireto. Inclui stakeholders frequentemente esquecidos (Procon, concorrentes).</p>
+      <div class="lab-actions">
+        <button type="button" onclick="togglePreview('lab01')">🧪 Preview</button>
+        <button type="button" onclick="mostrarCodigo('lab01')">📄 Ver Código</button>
+        <button type="button" onclick="copiarLab('lab01')">📋 Copiar</button>
+        <button type="button" onclick="abrirOneCompiler('lab01')">▶️ OneCompiler</button>
+        <button type="button" onclick="baixarLab('lab01')">⬇️ Baixar</button>
+      </div>
+      <div class="code-box" id="code-lab01">
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Classifique o stakeholder — app de delivery do bairro&lt;/title&gt;
+  &lt;style&gt;
+    *{box-sizing:border-box;}
+    body{font-family:Segoe UI,sans-serif;padding:16px;background:#f8fafc;color:#0f172a;max-width:900px;margin:0 auto;}
+    h2{font-size:1.15rem;color:#0284c7;margin-bottom:6px;}
+    .instrucoes{font-size:.84rem;color:#475569;margin-bottom:14px;}
+    .legenda{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;font-size:.72rem;}
+    .legenda span{padding:3px 10px;border-radius:20px;font-weight:700;color:#fff;}
+    .primaria{background:#0284c7;} .secundaria{background:#7c3aed;} .interna{background:#10b981;} .externa{background:#ea580c;}
+    .lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;}
+    .item{background:#fff;border:2px solid #cbd5e1;border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;}
+    .item .icon{font-size:1.5rem;flex-shrink:0;}
+    .item .nome{flex:1;font-size:.86rem;font-weight:700;}
+    .item select{padding:6px 8px;border:2px solid #cbd5e1;border-radius:6px;font-family:inherit;font-size:.8rem;background:#f8fafc;}
+    .item.checked.correct{border-color:#10b981;background:#f0fdf4;}
+    .item.checked.correct select{border-color:#10b981;}
+    .item.checked.wrong{border-color:#dc2626;background:#fef2f2;}
+    .item.checked.wrong select{border-color:#dc2626;}
+    .acoes{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;}
+    .btn{padding:10px 20px;border:none;border-radius:8px;font-weight:800;font-size:.86rem;cursor:pointer;font-family:inherit;}
+    .btn-verificar{background:#0284c7;color:#fff;}
+    .btn-verificar:hover{background:#0369a1;}
+    .btn-reset{background:#e2e8f0;color:#475569;}
+    .info{background:#e0f2fe;border-left:4px solid #0284c7;padding:12px 16px;border-radius:6px;font-size:.84rem;color:#0c4a6e;line-height:1.6;margin-top:14px;min-height:50px;}
+    .info.ok{background:#f0fdf4;border-left-color:#10b981;color:#166534;}
+    .info.no{background:#fef2f2;border-left-color:#dc2626;color:#991b1b;}
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h2&gt;👥 Classifique cada stakeholder — Delivery do Bairro&lt;/h2&gt;
+  &lt;p class="instrucoes"&gt;Escolha a categoria correta em cada card e clique em Verificar. Primário = impacto direto; Secundário = impacto indireto; Interno = dentro da organização; Externo = fora da organização.&lt;/p&gt;
+  &lt;div class="legenda"&gt;
+    &lt;span class="primaria"&gt;Primário&lt;/span&gt;
+    &lt;span class="secundaria"&gt;Secundário&lt;/span&gt;
+    &lt;span class="interna"&gt;Interno&lt;/span&gt;
+    &lt;span class="externa"&gt;Externo&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div class="lista" id="lista"&gt;&lt;/div&gt;
+  &lt;div class="acoes"&gt;
+    &lt;button class="btn btn-verificar" onclick="verificar()"&gt;✅ Verificar respostas&lt;/button&gt;
+    &lt;button class="btn btn-reset" onclick="resetar()"&gt;🔄 Reiniciar&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="info" id="info"&gt;Selecione uma categoria em cada card e clique em Verificar.&lt;/div&gt;
+  &lt;script&gt;
+    var itens = [
+      { icon:"🙋", nome:"Cliente final", resp:"primaria", expl:"Primário: usa o app, monta pedido e é atendido. Sucesso do app é medido por ele." },
+      { icon:"🍔", nome:"Dono do restaurante", resp:"primaria", expl:"Primário: prepara a comida e decide se permanece na plataforma. Diferente do gerente do restaurante (que só opera)." },
+      { icon:"🛵", nome:"Entregador", resp:"primaria", expl:"Primário: entrega o pedido. Sua rota e tempo impactam diretamente a experiência do cliente." },
+      { icon:"🏛️", nome:"Prefeitura", resp:"secundaria", expl:"Secundário: regula trânsito, alvarás, ISS. Não usa o app, mas pode bloquear sua operação." },
+      { icon:"⚖️", nome:"Procon", resp:"secundaria", expl:"Secundário: regula as relações de consumo. Costuma aparecer quando há reclamação de clientes — stakeholder esquecido clássico." },
+      { icon:"🏪", nome:"Concorrente", resp:"secundaria", expl:"Secundário: é afetado pela sua operação e reage. Pode inclusive denunciar irregularidades." },
+      { icon:"💻", nome:"Time de dev", resp:"interna", expl:"Interno: constrói o app. A qualidade técnica depende dele." },
+      { icon:"📞", nome:"Suporte / Financeiro", resp:"interna", expl:"Interno: atende reclamações, processa pagamentos e reembolsos." },
+      { icon:"💳", nome:"Meio de Pagamento", resp:"externa", expl:"Externo: processa Pix e cartão. Sem ele, o app não finaliza compras." },
+      { icon:"🗺️", nome:"Provedor de Mapas", resp:"externa", expl:"Externo: fornece geolocalização. Calcula rotas e taxas de entrega." }
+    ];
+    var nomeCat = { primaria:"Primário", secundaria:"Secundário", interna:"Interno", externa:"Externo" };
+    var container = document.getElementById("lista");
+    itens.forEach(function(it, i){
+      var div = document.createElement("div");
+      div.className = "item";
+      div.id = "item-" + i;
+      div.innerHTML = '&lt;span class="icon"&gt;' + it.icon + '&lt;/span&gt;' +
+        '&lt;span class="nome"&gt;' + it.nome + '&lt;/span&gt;' +
+        '&lt;select id="sel-' + i + '"&gt;' +
+          '&lt;option value=""&gt;--&lt;/option&gt;' +
+          '&lt;option value="primaria"&gt;Primário&lt;/option&gt;' +
+          '&lt;option value="secundaria"&gt;Secundário&lt;/option&gt;' +
+          '&lt;option value="interna"&gt;Interno&lt;/option&gt;' +
+          '&lt;option value="externa"&gt;Externo&lt;/option&gt;' +
+        '&lt;/select&gt;';
+      container.appendChild(div);
+    });
+    function verificar(){
+      var acertos = 0, total = itens.length, naoRespondidos = 0;
+      itens.forEach(function(it, i){
+        var div = document.getElementById("item-" + i);
+        var sel = document.getElementById("sel-" + i);
+        div.className = "item checked";
+        if(!sel.value){ naoRespondidos++; div.classList.add("wrong"); return; }
+        if(sel.value === it.resp){ acertos++; div.classList.add("correct"); }
+        else div.classList.add("wrong");
+      });
+      var info = document.getElementById("info");
+      if(acertos === total){
+        info.className = "info ok";
+        info.innerHTML = "&lt;strong&gt;🏆 Perfeito!&lt;/strong&gt; Você classificou todos os " + total + " corretamente. A classificação guia a comunicação: primários exigem escuta ativa, secundários monitoramento, externeos contratos claros. Note que Procon e concorrente são frequentemente esquecidos — e são justamente os que aparecem no final.";
+      } else {
+        info.className = "info no";
+        info.innerHTML = "&lt;strong&gt;Você acertou " + acertos + " de " + total + ".&lt;/strong&gt; " + (naoRespondidos > 0 ? naoRespondidos + " sem resposta. " : "") + "Reveja cada card em vermelho: leia a explicação no tooltip (title) do card. Dica: se é afetado mas não usa direto, é secundário.";
+      }
+    }
+    function resetar(){
+      itens.forEach(function(it, i){
+        document.getElementById("item-" + i).className = "item";
+        document.getElementById("sel-" + i).value = "";
+      });
+      var info = document.getElementById("info");
+      info.className = "info";
+      info.textContent = "Selecione uma categoria em cada card e clique em Verificar.";
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+      </div>
+      <div class="preview-frame" id="frame-lab01"><iframe title="Preview LAB 01"></iframe></div>
+      <div class="conceitos">
+        <h4>📘 Conceitos Demonstrados</h4>
+        <ul>
+          <li>A apostila define stakeholder como <strong>qualquer indivíduo ou grupo com interesse direto/indireto no projeto</strong>.</li>
+          <li>A classificação guia a comunicação: primários exigem escuta ativa, secundários acompanhamento, externos contratos claros.</li>
+          <li><strong>Stakeholders esquecidos clássicos:</strong> Procon (defesa do consumidor) e concorrentes — aparecem quando o produto já está em produção.</li>
+          <li>A distinção <strong>dono × gerente</strong> do restaurante importa: o dono decide permanecer na plataforma; o gerente apenas opera.</li>
+        </ul>
+        <div class="observar">
+          <h5>🔍 O que Observar no Preview</h5>
+          <ul>
+            <li>Agora a interação é ativa — você escolhe a categoria e confere.</li>
+            <li>Se errar, o card fica vermelho e você pode investigar a explicação antes de tentar de novo.</li>
+            <li>Pergunta de fechamento: qual stakeholder você NÃO pode esquecer? (dica: os 3 primários + Procon).</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- LAB 02 -->
+    <article class="lab" id="lab02" data-categoria="hist">
+      <div class="lab-head">
+        <span class="lab-num roxo">LAB 02</span>
+        <h2>Gerador de histórias de usuário</h2>
+        <span class="categoria">Ágil • Histórias</span>
+      </div>
+      <p class="desc">Crie histórias no formato ágil (Como / Quero / Para) escolhendo papel, ação e benefício. Gera texto pronto para o backlog.</p>
+      <div class="lab-actions">
+        <button type="button" onclick="togglePreview('lab02')">🧪 Preview</button>
+        <button type="button" onclick="mostrarCodigo('lab02')">📄 Ver Código</button>
+        <button type="button" onclick="copiarLab('lab02')">📋 Copiar</button>
+        <button type="button" onclick="abrirOneCompiler('lab02')">▶️ OneCompiler</button>
+        <button type="button" onclick="baixarLab('lab02')">⬇️ Baixar</button>
+      </div>
+      <div class="code-box" id="code-lab02">
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Gerador de histórias de usuário&lt;/title&gt;
+  &lt;style&gt;
+body{font-family:Segoe UI,sans-serif;padding:20px;background:#f8fafc;color:#0f172a;max-width:800px;margin:0 auto}h2{font-size:1.15rem;color:#0284c7;margin-bottom:14px}.form{background:#fff;padding:16px 18px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:14px}.form label{display:block;font-size:.8rem;font-weight:700;margin-top:10px;margin-bottom:4px}.form label:first-child{margin-top:0}.form select{width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-family:inherit;font-size:.85rem;cursor:pointer}.resultado{background:#eff6ff;border-left:5px solid #0284c7;border-radius:10px;padding:18px 20px;margin-top:14px;font-size:1rem;line-height:1.7}.resultado strong{color:#0369a1}.criterios{background:#f0fdf4;border-left:5px solid #16a34a;border-radius:10px;padding:14px 16px;margin-top:10px;font-size:.85rem;color:#166534;line-height:1.6}.criterios code{background:#dcfce7;color:#166534;padding:2px 6px;border-radius:4px;font-family:monospace;font-weight:bold}
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h2&gt;📝 Gerador de História de Usuário&lt;/h2&gt;
+&lt;div class="form"&gt;
+  &lt;label&gt;Papel (quem é o usuário):&lt;/label&gt;
+  &lt;select id="inPapel"&gt;
+    &lt;option&gt;um cliente do app&lt;/option&gt;
+    &lt;option&gt;um entregador&lt;/option&gt;
+    &lt;option&gt;um gerente de restaurante&lt;/option&gt;
+    &lt;option&gt;um administrador do sistema&lt;/option&gt;
+  &lt;/select&gt;
+  &lt;label&gt;Ação (o que ele quer):&lt;/label&gt;
+  &lt;select id="inAcao"&gt;
+    &lt;option&gt;salvar meu endereço favorito&lt;/option&gt;
+    &lt;option&gt;acompanhar o status do pedido em tempo real&lt;/option&gt;
+    &lt;option&gt;receber notificação quando o pedido estiver pronto&lt;/option&gt;
+    &lt;option&gt;visualizar o relatório mensal de vendas&lt;/option&gt;
+  &lt;/select&gt;
+  &lt;label&gt;Benefício (por que quer):&lt;/label&gt;
+  &lt;select id="inBen"&gt;
+    &lt;option&gt;fazer o próximo pedido em poucos toques&lt;/option&gt;
+    &lt;option&gt;saber se devo sair para entregar&lt;/option&gt;
+    &lt;option&gt;planejar minha rota de entregas&lt;/option&gt;
+    &lt;option&gt;tomar decisões baseadas em dados&lt;/option&gt;
+  &lt;/select&gt;
+&lt;/div&gt;
+&lt;div class="resultado" id="result"&gt;&lt;/div&gt;
+&lt;div class="criterios"&gt;
+  &lt;strong&gt;💡 Sempre inclua critério de aceite:&lt;/strong&gt; a história só é "pronta" quando o benefício puder ser comprovado em teste. Ex: usar &lt;code&gt;DADO endereço salvo, QUANDO o checkout abrir, ENTÃO ele aparece em 1º&lt;/code&gt;. Formato "Dado/Quando/Então" é o mais usado.
+&lt;/div&gt;
+&lt;script&gt;
+function gerar(){
+  var p = document.getElementById("inPapel").value;
+  var a = document.getElementById("inAcao").value;
+  var b = document.getElementById("inBen").value;
+  document.getElementById("result").innerHTML = "&lt;strong&gt;Como&lt;/strong&gt; " + p + ", &lt;strong&gt;eu quero&lt;/strong&gt; " + a + ", &lt;strong&gt;para&lt;/strong&gt; " + b + ".";
+}
+["inPapel","inAcao","inBen"].forEach(function(id){ document.getElementById(id).addEventListener("change",gerar); });
+gerar();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+      </div>
+      <div class="preview-frame" id="frame-lab02"><iframe title="Preview LAB 02"></iframe></div>
+      <div class="conceitos">
+        <h4>📘 Conceitos Demonstrados</h4>
+        <ul>
+          <li>O padrão <strong>"Como [papel], quero [ação], para [benefício]"</strong> é o formato básico de história de usuário no ágil.</li>
+          <li>Cada história é curta o bastante para caber num card do backlog e ser entregue em uma sprint.</li>
+          <li>O critério de aceite em "Dado/Quando/Então" transforma a história em algo <strong>testável</strong>.</li>
+        </ul>
+        <div class="observar">
+          <h5>🔍 O que Observar no Preview</h5>
+          <ul>
+            <li>Tente combinações que NÃO fazem sentido (ex: "entregador quer ver relatório mensal") — o gerador aceita, mas você percebe o erro.</li>
+            <li>Isso mostra que o gerador não substitui o analista: só ajuda a formatar.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- LAB 03 -->
+    <article class="lab" id="lab03" data-categoria="prio">
+      <div class="lab-head">
+        <span class="lab-num">LAB 03</span>
+        <h2>Matriz MoSCoW — priorize o backlog</h2>
+        <span class="categoria">Priorização</span>
+      </div>
+      <p class="desc">Classifique 6 requisitos do app de pizzaria entre Must / Should / Could / Won't. Não há gabarito fixo: cada uma das 6 linhas é apenas um exemplo de resposta para você comparar com a sua classificação.</p>
+      <div class="lab-actions">
+        <button type="button" onclick="togglePreview('lab03')">🧪 Preview</button>
+        <button type="button" onclick="mostrarCodigo('lab03')">📄 Ver Código</button>
+        <button type="button" onclick="copiarLab('lab03')">📋 Copiar</button>
+        <button type="button" onclick="abrirOneCompiler('lab03')">▶️ OneCompiler</button>
+        <button type="button" onclick="baixarLab('lab03')">⬇️ Baixar</button>
+      </div>
+      <div class="code-box" id="code-lab03">
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Matriz MoSCoW — priorize o backlog&lt;/title&gt;
+  &lt;style&gt;
+body{font-family:Segoe UI,sans-serif;padding:20px;background:#f8fafc;color:#0f172a;max-width:800px;margin:0 auto}h2{font-size:1.15rem;color:#0284c7;margin-bottom:14px}.lista{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}.item{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:.88rem;gap:10px;flex-wrap:wrap}.item span{flex:1;min-width:180px}.item select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:.8rem;font-family:inherit;cursor:pointer}button.verificar{background:#0284c7;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:.9rem;font-weight:700;cursor:pointer;width:100%}.resultado{background:#f0fdf4;border-left:5px solid #16a34a;border-radius:10px;padding:14px 16px;margin-top:12px;font-size:.85rem;color:#166534;line-height:1.7;display:none}.resultado.show{display:block}.resultado ul{padding-left:20px;margin-top:8px}.resultado li{margin-bottom:6px}.aviso{background:#fef3c7;border-left:4px solid #f59e0b;border-radius:6px;padding:10px 14px;margin-bottom:10px;font-size:.82rem;color:#78350f}
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h2&gt;🎯 Matriz MoSCoW — Pizzaria Digital&lt;/h2&gt;
+&lt;div class="aviso"&gt;&lt;strong&gt;⚠️ Não há resposta única.&lt;/strong&gt; A classificação depende do contexto: prazo, orçamento, público-alvo. Compare a sua com a sugestão e discuta as diferenças.&lt;/div&gt;
+&lt;div class="lista" id="lista"&gt;
+  &lt;div class="item"&gt;&lt;span&gt;Criar pedido e escolher sabor&lt;/span&gt;&lt;select&gt;&lt;option value=""&gt;--&lt;/option&gt;&lt;option&gt;M — Must&lt;/option&gt;&lt;option&gt;S — Should&lt;/option&gt;&lt;option&gt;C — Could&lt;/option&gt;&lt;option&gt;W — Won't&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+  &lt;div class="item"&gt;&lt;span&gt;Salvar endereço para próximos pedidos&lt;/span&gt;&lt;select&gt;&lt;option value=""&gt;--&lt;/option&gt;&lt;option&gt;M — Must&lt;/option&gt;&lt;option&gt;S — Should&lt;/option&gt;&lt;option&gt;C — Could&lt;/option&gt;&lt;option&gt;W — Won't&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+  &lt;div class="item"&gt;&lt;span&gt;Som ao adicionar item no carrinho&lt;/span&gt;&lt;select&gt;&lt;option value=""&gt;--&lt;/option&gt;&lt;option&gt;M — Must&lt;/option&gt;&lt;option&gt;S — Should&lt;/option&gt;&lt;option&gt;C — Could&lt;/option&gt;&lt;option&gt;W — Won't&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+  &lt;div class="item"&gt;&lt;span&gt;Tema escuro da interface&lt;/span&gt;&lt;select&gt;&lt;option value=""&gt;--&lt;/option&gt;&lt;option&gt;M — Must&lt;/option&gt;&lt;option&gt;S — Should&lt;/option&gt;&lt;option&gt;C — Could&lt;/option&gt;&lt;option&gt;W — Won't&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+  &lt;div class="item"&gt;&lt;span&gt;Pagamento por Pix e cartão&lt;/span&gt;&lt;select&gt;&lt;option value=""&gt;--&lt;/option&gt;&lt;option&gt;M — Must&lt;/option&gt;&lt;option&gt;S — Should&lt;/option&gt;&lt;option&gt;C — Could&lt;/option&gt;&lt;option&gt;W — Won't&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+  &lt;div class="item"&gt;&lt;span&gt;Compartilhar pedido em rede social&lt;/span&gt;&lt;select&gt;&lt;option value=""&gt;--&lt;/option&gt;&lt;option&gt;M — Must&lt;/option&gt;&lt;option&gt;S — Should&lt;/option&gt;&lt;option&gt;C — Could&lt;/option&gt;&lt;option&gt;W — Won't&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;button class="verificar" onclick="verificar()"&gt;Ver sugestão e comparar&lt;/button&gt;
+&lt;div class="resultado" id="result"&gt;&lt;/div&gt;
+&lt;script&gt;
+var sugestao = [
+  { item:"Criar pedido e escolher sabor", cat:"M", just:"Sem isso não existe e-commerce." },
+  { item:"Salvar endereço para próximos pedidos", cat:"S", just:"Aumenta recorrência, mas o app funciona sem — pode entrar na v2." },
+  { item:"Som ao adicionar item no carrinho", cat:"C", just:"Nice to have. Pode ser adicionado quando houver tempo." },
+  { item:"Tema escuro da interface", cat:"W", just:"Cosmético. Fica para próxima versão." },
+  { item:"Pagamento por Pix e cartão", cat:"M", just:"Sem pagamento não há venda." },
+  { item:"Compartilhar pedido em rede social", cat:"C", just:"Viralização é desejável, mas não bloqueia o MVP." }
+];
+function verificar(){
+  var sels = document.querySelectorAll(".item select");
+  var html = "&lt;strong&gt;📊 Sugestão de classificação:&lt;/strong&gt;&lt;ul&gt;";
+  sels.forEach(function(sel, i){
+    var s = sugestao[i];
+    var escolha = sel.value || "(não escolhida)";
+    sel.style.borderColor = "#cbd5e1";
+    html += "&lt;li&gt;&lt;strong&gt;" + s.item + "&lt;/strong&gt;: sugerimos &lt;strong&gt;" + s.cat + "&lt;/strong&gt;. Você escolheu: &lt;em&gt;" + escolha + "&lt;/em&gt;.&lt;br&gt;&lt;small&gt;" + s.just + "&lt;/small&gt;&lt;/li&gt;";
+  });
+  html += "&lt;/ul&gt;&lt;small&gt;Se você classificou diferente, está tudo bem — desde que justifique com contexto (prazo, orçamento, público). MoSCoW não é ciência exata, é alinhamento de time.&lt;/small&gt;";
+  var r = document.getElementById("result");
+  r.className = "resultado show";
+  r.innerHTML = html;
+}
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+      </div>
+      <div class="preview-frame" id="frame-lab03"><iframe title="Preview LAB 03"></iframe></div>
+      <div class="conceitos">
+        <h4>📘 Conceitos Demonstrados</h4>
+        <ul>
+          <li><strong>MoSCoW</strong> é um dos métodos de priorização citados na apostila, junto com matriz de priorização e análise de custo-benefício.</li>
+          <li>Priorizar é decidir o que NÃO fazer. Sem "won't", o backlog nunca fecha.</li>
+          <li>Não existe resposta única — o "certo" depende do contexto: prazo, orçamento, público-alvo.</li>
+        </ul>
+        <div class="observar">
+          <h5>🔍 O que Observar no Preview</h5>
+          <ul>
+            <li>Classifique tudo como "Must" — veja o que a sugestão aponta sobre o que não é essencial.</li>
+            <li>Depois discuta com o colega: em que contexto "salvar endereço" viraria Must?</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- LAB 04 -->
+    <article class="lab" id="lab04" data-categoria="val">
+      <div class="lab-head">
+        <span class="lab-num verde">LAB 04</span>
+        <h2>Checklist de Verificação — os 7 pilares</h2>
+        <span class="categoria">Validação</span>
+      </div>
+      <p class="desc">Avalie um requisito em cada um dos 7 pilares de verificação. Depois veja a análise técnica dos possíveis problemas do mesmo requisito.</p>
+      <div class="lab-actions">
+        <button type="button" onclick="togglePreview('lab04')">🧪 Preview</button>
+        <button type="button" onclick="mostrarCodigo('lab04')">📄 Ver Código</button>
+        <button type="button" onclick="copiarLab('lab04')">📋 Copiar</button>
+        <button type="button" onclick="abrirOneCompiler('lab04')">▶️ OneCompiler</button>
+        <button type="button" onclick="baixarLab('lab04')">⬇️ Baixar</button>
+      </div>
+      <div class="code-box" id="code-lab04">
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Checklist de Verificação — os 7 pilares&lt;/title&gt;
+  &lt;style&gt;
+body{font-family:Segoe UI,sans-serif;padding:20px;background:#f8fafc;color:#0f172a;max-width:800px;margin:0 auto}h2{font-size:1.15rem;color:#0284c7;margin-bottom:14px}.req{background:#fff;border:2px solid #cbd5e1;border-left:5px solid #7c3aed;border-radius:10px;padding:16px;margin-bottom:14px;font-size:.9rem;color:#334155;line-height:1.6}.req strong{color:#0f172a;display:block;margin-bottom:4px}.pilares{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}.pilar{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:12px;font-size:.88rem;cursor:pointer;transition:.2s}.pilar:hover{border-color:#0284c7}.pilar input{width:20px;height:20px;cursor:pointer;flex-shrink:0}.pilar .txt{flex:1}.pilar .txt strong{color:#0f172a}.pilar .txt small{display:block;color:#64748b;font-size:.74rem;margin-top:2px}button.verificar{background:#0284c7;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:.9rem;font-weight:700;cursor:pointer;width:100%}.info{background:#e0f2fe;border-left:4px solid #0284c7;padding:12px 16px;border-radius:6px;font-size:.84rem;color:#0c4a6e;margin-top:12px;line-height:1.6}.info ul{padding-left:20px;margin-top:6px}.info li{margin-bottom:4px}
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h2&gt;✅ Verificação de Requisito — os 7 pilares&lt;/h2&gt;
+&lt;div class="req"&gt;
+  &lt;strong&gt;Requisito em análise:&lt;/strong&gt; "O sistema deve ser bom e rápido."
+&lt;/div&gt;
+&lt;div class="pilares" id="pilares"&gt;
+  &lt;label class="pilar"&gt;&lt;input type="checkbox"&gt;&lt;span class="txt"&gt;&lt;strong&gt;1. Correção&lt;/strong&gt;&lt;small&gt;Está claro e sem erro?&lt;/small&gt;&lt;/span&gt;&lt;/label&gt;
+  &lt;label class="pilar"&gt;&lt;input type="checkbox"&gt;&lt;span class="txt"&gt;&lt;strong&gt;2. Completude&lt;/strong&gt;&lt;small&gt;Tudo o que precisa está descrito?&lt;/small&gt;&lt;/span&gt;&lt;/label&gt;
+  &lt;label class="pilar"&gt;&lt;input type="checkbox"&gt;&lt;span class="txt"&gt;&lt;strong&gt;3. Consistência&lt;/strong&gt;&lt;small&gt;Não contradiz outro requisito?&lt;/small&gt;&lt;/span&gt;&lt;/label&gt;
+  &lt;label class="pilar"&gt;&lt;input type="checkbox"&gt;&lt;span class="txt"&gt;&lt;strong&gt;4. Não ambiguidade&lt;/strong&gt;&lt;small&gt;Só tem uma interpretação possível?&lt;/small&gt;&lt;/span&gt;&lt;/label&gt;
+  &lt;label class="pilar"&gt;&lt;input type="checkbox"&gt;&lt;span class="txt"&gt;&lt;strong&gt;5. Rastreabilidade&lt;/strong&gt;&lt;small&gt;Dá pra rastrear até quem pediu?&lt;/small&gt;&lt;/span&gt;&lt;/label&gt;
+  &lt;label class="pilar"&gt;&lt;input type="checkbox"&gt;&lt;span class="txt"&gt;&lt;strong&gt;6. Testabilidade&lt;/strong&gt;&lt;small&gt;Dá pra testar de forma passa/falha?&lt;/small&gt;&lt;/span&gt;&lt;/label&gt;
+  &lt;label class="pilar"&gt;&lt;input type="checkbox"&gt;&lt;span class="txt"&gt;&lt;strong&gt;7. Adequação&lt;/strong&gt;&lt;small&gt;Faz sentido para o sistema?&lt;/small&gt;&lt;/span&gt;&lt;/label&gt;
+&lt;/div&gt;
+&lt;button class="verificar" onclick="analisar()"&gt;Ver análise técnica&lt;/button&gt;
+&lt;div class="info" id="info"&gt;👉 Selecione os pilares que o requisito parece atender (ou nenhum) e clique em analisar.&lt;/div&gt;
+&lt;script&gt;
+function analisar(){
+  var marcados = document.querySelectorAll(".pilar input:checked").length;
+  var info = document.getElementById("info");
+  info.innerHTML = "&lt;strong&gt;Análise:&lt;/strong&gt; o requisito 'ser bom e rápido' NÃO atende &lt;u&gt;nenhum&lt;/u&gt; dos 7 pilares. Veja por quê:" +
+    "&lt;ul&gt;" +
+    "&lt;li&gt;&lt;strong&gt;Correção:&lt;/strong&gt; 'bom' e 'rápido' são subjetivos — não são medidas.&lt;/li&gt;" +
+    "&lt;li&gt;&lt;strong&gt;Completude:&lt;/strong&gt; falta QUEM, QUANDO, COMO e SOB QUAIS CONDIÇÕES.&lt;/li&gt;" +
+    "&lt;li&gt;&lt;strong&gt;Consistência:&lt;/strong&gt; impossível de avaliar sem detalhes.&lt;/li&gt;" +
+    "&lt;li&gt;&lt;strong&gt;Não ambiguidade:&lt;/strong&gt; 'rápido' para quem? 1s? 5s? Cada pessoa interpreta diferente.&lt;/li&gt;" +
+    "&lt;li&gt;&lt;strong&gt;Rastreabilidade:&lt;/strong&gt; não aponta qual stakeholder pediu nem a qual história pertence.&lt;/li&gt;" +
+    "&lt;li&gt;&lt;strong&gt;Testabilidade:&lt;/strong&gt; não há como testar 'ser bom' nem 'ser rápido' de forma binária.&lt;/li&gt;" +
+    "&lt;li&gt;&lt;strong&gt;Adequação:&lt;/strong&gt; 'bom' é genérico demais para qualquer sistema.&lt;/li&gt;" +
+    "&lt;/ul&gt;" +
+    "&lt;small&gt;Você marcou " + marcados + " pilar(es).&lt;/small&gt;" +
+    "&lt;hr style='margin:10px 0;border:none;border-top:1px solid #93c5fd;'&gt;" +
+    "&lt;strong&gt;Versão verificável:&lt;/strong&gt; 'O sistema deve responder em até 2 segundos para 95% das requisições, em conexão de 10 Mbps, medido via Google Lighthouse.'&lt;br&gt;" +
+    "&lt;small&gt;Agora sim: mensurável, testável, rastreável.&lt;/small&gt;";
+}
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+      </div>
+      <div class="preview-frame" id="frame-lab04"><iframe title="Preview LAB 04"></iframe></div>
+      <div class="conceitos">
+        <h4>📘 Conceitos Demonstrados</h4>
+        <ul>
+          <li>Os 7 pilares da verificação estão na apostila: correção, completude, consistência, não ambiguidade, rastreabilidade, testabilidade e adequação.</li>
+          <li>Requisito verificado é requisito que dá pra TESTAR. E teste gera confiança.</li>
+          <li>Palavras como "rápido", "amigável", "bonito" são sinais de requisito fraco — precisam virar <strong>números e critérios</strong>.</li>
+        </ul>
+        <div class="observar">
+          <h5>🔍 O que Observar no Preview</h5>
+          <ul>
+            <li>Tente reescrever "ser bom e rápido" como um requisito testável após ver a análise.</li>
+            <li>Note a diferença: verificar é técnico (documento); validar é estratégico (com o usuário).</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- LAB 05 -->
+    <article class="lab" id="lab05" data-categoria="prio val">
+      <div class="lab-head">
+        <span class="lab-num">LAB 05</span>
+        <h2>Documento de Requisitos — os 10 pilares em ação</h2>
+        <span class="categoria">Documentação</span>
+      </div>
+      <p class="desc">Veja os 10 pilares da documentação aplicados a um requisito real do app de reserva de viagens.</p>
+      <div class="lab-actions">
+        <button type="button" onclick="togglePreview('lab05')">🧪 Preview</button>
+        <button type="button" onclick="mostrarCodigo('lab05')">📄 Ver Código</button>
+        <button type="button" onclick="copiarLab('lab05')">📋 Copiar</button>
+        <button type="button" onclick="abrirOneCompiler('lab05')">▶️ OneCompiler</button>
+        <button type="button" onclick="baixarLab('lab05')">⬇️ Baixar</button>
+      </div>
+      <div class="code-box" id="code-lab05">
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Documento de Requisitos — os 10 pilares em ação&lt;/title&gt;
+  &lt;style&gt;
+body{font-family:Segoe UI,sans-serif;padding:20px;background:#f8fafc;color:#0f172a;max-width:800px;margin:0 auto}h2{font-size:1.15rem;color:#0284c7;margin-bottom:14px}.doc{background:#fff;border:2px solid #cbd5e1;border-radius:10px;overflow:hidden;margin-bottom:12px}.doc-head{background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;padding:14px 18px}.doc-head h3{font-size:1rem;margin-bottom:4px}.doc-head small{font-size:.75rem;opacity:.9}.doc-body{padding:16px 18px}.linha{display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed #e2e8f0;font-size:.85rem}.linha:last-child{border-bottom:none}.label{font-weight:700;color:#0284c7;min-width:150px;flex-shrink:0;font-size:.8rem}.valor{color:#334155;line-height:1.5;font-size:.85rem}.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.7rem;font-weight:800;background:#dcfce7;color:#15803d;margin-left:6px;margin-right:4px}.badge.roxo{background:#f3e8ff;color:#7c3aed}.badge.laranja{background:#fed7aa;color:#9a3412}
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h2&gt;📝 Documento de Requisitos — os 10 pilares&lt;/h2&gt;
+&lt;div class="doc"&gt;
+  &lt;div class="doc-head"&gt;
+    &lt;h3&gt;RF-042: Reservar restaurante na viagem&lt;/h3&gt;
+    &lt;small&gt;Versão 1.2 • Aprovado por Product Owner em 12/11/2026&lt;/small&gt;
+  &lt;/div&gt;
+  &lt;div class="doc-body"&gt;
+    &lt;div class="linha"&gt;&lt;span class="label"&gt;1. Formato / Estrutura&lt;/span&gt;&lt;span class="valor"&gt;ID único (RF-042), título, descrição, prioridade, categoria. &lt;span class="badge"&gt;alinhado&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;div class="linha"&gt;&lt;span class="label"&gt;2. Descrição Detalhada&lt;/span&gt;&lt;span class="valor"&gt;O usuário pode buscar restaurantes próximos ao hotel, filtrar por tipo de culinária e reservar mesa para data/hora.&lt;/span&gt;&lt;/div&gt;
+    &lt;div class="linha"&gt;&lt;span class="label"&gt;3. Categorização&lt;/span&gt;&lt;span class="valor"&gt;Funcional &lt;span class="badge"&gt;Alta Prioridade&lt;/span&gt; &lt;span class="badge roxo"&gt;Impacto: médio&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;div class="linha"&gt;&lt;span class="label"&gt;4. Rastreabilidade&lt;/span&gt;&lt;span class="valor"&gt;Solicitado por: Mariana (entrevista 10/11/2026) → Story #US-042 → Teste TC-042&lt;/span&gt;&lt;/div&gt;
+    &lt;div class="linha"&gt;&lt;span class="label"&gt;5. Exemplos e Cenários&lt;/span&gt;&lt;span class="valor"&gt;Mariana reserva hotel na Bahia → clica em "reservar restaurante" → filtra por comida baiana → escolhe restaurante com nota ≥4.5 → reserva para 20h do dia seguinte.&lt;/span&gt;&lt;/div&gt;
+    &lt;div class="linha"&gt;&lt;span class="label"&gt;6. Revisões e Aprovações&lt;/span&gt;&lt;span class="valor"&gt;v1.0 (05/11) → v1.1 (10/11 ajuste de filtros) → v1.2 (12/11 aprovado por PO)&lt;/span&gt;&lt;/div&gt;
+    &lt;div class="linha"&gt;&lt;span class="label"&gt;7. Prototipagem&lt;/span&gt;&lt;span class="valor"&gt;Wireframe versão 3 no Figma, testado com 3 clientes &lt;span class="badge laranja"&gt;validado&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;div class="linha"&gt;&lt;span class="label"&gt;8. Versionamento&lt;/span&gt;&lt;span class="valor"&gt;v1.0 → v1.2 (histórico completo no Git + changelog)&lt;/span&gt;&lt;/div&gt;
+    &lt;div class="linha"&gt;&lt;span class="label"&gt;9. Audiência-Alvo&lt;/span&gt;&lt;span class="valor"&gt;Escrito para dev + PO. Inclui nota explicativa para stakeholders não técnicos.&lt;/span&gt;&lt;/div&gt;
+    &lt;div class="linha"&gt;&lt;span class="label"&gt;10. Manutenção Contínua&lt;/span&gt;&lt;span class="valor"&gt;Revisado a cada sprint. Documento vivo no Notion, não PDF engavetado.&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+      </div>
+      <div class="preview-frame" id="frame-lab05"><iframe title="Preview LAB 05"></iframe></div>
+      <div class="conceitos">
+        <h4>📘 Conceitos Demonstrados</h4>
+        <ul>
+          <li>A apostila lista <strong>10 pilares</strong> para um documento de requisitos de qualidade. Este lab mostra cada um aplicado a um caso concreto.</li>
+          <li>Versionamento (v1.0 → v1.2) e rastreabilidade (stakeholder → story → teste) são o coração da documentação.</li>
+          <li>A "descrição detalhada" não tem "bonito" nem "rápido" — tudo é verificável.</li>
+        </ul>
+        <div class="observar">
+          <h5>🔍 O que Observar no Preview</h5>
+          <ul>
+            <li>Note onde aparece cada pilar: formato, descrição, categoria, rastreabilidade, cenário, revisões, protótipo, versão, audiência, manutenção.</li>
+            <li>Compare com o Lab 04: aqui o requisito está bem escrito; lá estava ruim.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- LAB 06 -->
+    <article class="lab" id="lab06" data-categoria="model">
+      <div class="lab-head">
+        <span class="lab-num">LAB 06</span>
+        <h2>Fluxo da análise — as 5 etapas em ordem</h2>
+        <span class="categoria">Modelagem • Processo</span>
+      </div>
+      <p class="desc">Visualização das 5 etapas do processo de análise de requisitos. Clique em cada uma para ver o que acontece ali.</p>
+      <div class="lab-actions">
+        <button type="button" onclick="togglePreview('lab06')">🧪 Preview</button>
+        <button type="button" onclick="mostrarCodigo('lab06')">📄 Ver Código</button>
+        <button type="button" onclick="copiarLab('lab06')">📋 Copiar</button>
+        <button type="button" onclick="abrirOneCompiler('lab06')">▶️ OneCompiler</button>
+        <button type="button" onclick="baixarLab('lab06')">⬇️ Baixar</button>
+      </div>
+      <div class="code-box" id="code-lab06">
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Fluxo da análise de requisitos — as 5 etapas&lt;/title&gt;
+  &lt;style&gt;
+body{font-family:Segoe UI,sans-serif;padding:20px;background:#f8fafc;color:#0f172a;max-width:800px;margin:0 auto}h2{font-size:1.15rem;color:#0284c7;margin-bottom:14px}.fluxo{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}.etapa{color:#fff;padding:14px 18px;border-radius:10px;font-weight:700;font-size:.95rem;cursor:pointer;display:flex;align-items:center;gap:12px;transition:.2s}.etapa:hover{transform:translateX(6px);box-shadow:0 6px 20px rgba(2,132,199,.3)}.etapa.p1{background:linear-gradient(135deg,#0284c7,#0ea5e9)}.etapa.p2{background:linear-gradient(135deg,#0ea5e9,#7c3aed)}.etapa.p3{background:linear-gradient(135deg,#7c3aed,#a855f7)}.etapa.p4{background:linear-gradient(135deg,#a855f7,#ec4899)}.etapa.p5{background:linear-gradient(135deg,#ec4899,#f43f5e)}.etapa .num{background:rgba(255,255,255,.3);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}.info{background:#e0f2fe;border-left:4px solid #0284c7;padding:14px 18px;border-radius:6px;font-size:.86rem;color:#0c4a6e;line-height:1.7;min-height:80px}
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h2&gt;🔄 Fluxo da Análise de Requisitos — 5 etapas&lt;/h2&gt;
+&lt;div class="fluxo"&gt;
+  &lt;div class="etapa p1" data-info="1. IDENTIFICAR STAKEHOLDERS: mapeie quem é impactado ou influencia o projeto. Divida em primários/secundários/internos/externos. Erro aqui gera retrabalho depois."&gt;&lt;span class="num"&gt;1&lt;/span&gt;👥 Identificar Stakeholders&lt;/div&gt;
+  &lt;div class="etapa p2" data-info="2. COLETAR NECESSIDADES: entrevistas, workshops, questionários, observação. Registre O QUE cada stakeholder precisa, não apenas o que ele 'acha que precisa'."&gt;&lt;span class="num"&gt;2&lt;/span&gt;📋 Coletar Necessidades&lt;/div&gt;
+  &lt;div class="etapa p3" data-info="3. ANALISAR E PRIORIZAR: MoSCoW, matriz de prioridade ou custo-benefício. Identifique conflitos entre requisitos e negocie com stakeholders. Nem tudo cabe no MVP."&gt;&lt;span class="num"&gt;3&lt;/span&gt;🎯 Analisar e Priorizar&lt;/div&gt;
+  &lt;div class="etapa p4" data-info="4. DOCUMENTAR: escreva de forma clara, categorizada, rastreável e versionada. Um documento vivo, não engavetado. Use protótipos quando o texto não alcançar."&gt;&lt;span class="num"&gt;4&lt;/span&gt;📝 Documentar Requisitos&lt;/div&gt;
+  &lt;div class="etapa p5" data-info="5. VALIDAR E VERIFICAR: verificação técnica (documento está bom?) + validação com o usuário (reflete o que ele realmente quer?). Use testes de aceitação e protótipos. Este é o passo mais esquecido."&gt;&lt;span class="num"&gt;5&lt;/span&gt;✅ Validar e Verificar&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="info" id="info"&gt;👉 Clique em cada etapa para ver o que acontece ali. Pergunta: qual é a mais fácil de esquecer?&lt;/div&gt;
+&lt;script&gt;
+document.querySelectorAll(".etapa").forEach(function(e){e.addEventListener("click",function(){document.getElementById("info").innerHTML=e.dataset.info;});});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+      </div>
+      <div class="preview-frame" id="frame-lab06"><iframe title="Preview LAB 06"></iframe></div>
+      <div class="conceitos">
+        <h4>📘 Conceitos Demonstrados</h4>
+        <ul>
+          <li>O processo é <strong>iterativo</strong>: nada impede voltar à etapa 2 se a validação revelar que faltou algo.</li>
+          <li>Cada etapa reduz o risco do projeto — e todas juntas reduzem o retrabalho.</li>
+          <li>Stakeholders primeiro: quem começou pelo código, começou pelo fim.</li>
+        </ul>
+        <div class="observar">
+          <h5>🔍 O que Observar no Preview</h5>
+          <ul>
+            <li>Clique em cada etapa. A etapa mais esquecida é a 5 (validação) — todo mundo documenta, quase ninguém valida antes de codar.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- LAB 07 -->
+    <article class="lab" id="lab07" data-categoria="model">
+      <div class="lab-head">
+        <span class="lab-num">LAB 07</span>
+        <h2>Wireframe — protótipo de baixa fidelidade</h2>
+        <span class="categoria">Modelagem Visual</span>
+      </div>
+      <p class="desc">Wireframe da tela de cadastro, mostrando que toda tela esconde requisitos por trás. Clique nos elementos para ver seu papel.</p>
+      <div class="lab-actions">
+        <button type="button" onclick="togglePreview('lab07')">🧪 Preview</button>
+        <button type="button" onclick="mostrarCodigo('lab07')">📄 Ver Código</button>
+        <button type="button" onclick="copiarLab('lab07')">📋 Copiar</button>
+        <button type="button" onclick="abrirOneCompiler('lab07')">▶️ OneCompiler</button>
+        <button type="button" onclick="baixarLab('lab07')">⬇️ Baixar</button>
+      </div>
+      <div class="code-box" id="code-lab07">
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Wireframe — protótipo de baixa fidelidade&lt;/title&gt;
+  &lt;style&gt;
+body{font-family:Segoe UI,sans-serif;padding:20px;background:#e2e8f0;color:#0f172a;display:flex;justify-content:center}h2{font-size:1.1rem;color:#0284c7;margin-bottom:14px;text-align:center}.wrap{max-width:420px;width:100%}.phone{background:#fff;border:4px solid #334155;border-radius:28px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer;transition:.2s}.phone:hover{transform:scale(1.01)}.topo{text-align:center;margin-bottom:20px}.topo h3{font-size:1.05rem;color:#0f172a;margin-bottom:4px}.topo small{font-size:.75rem;color:#64748b}.campo{border:1px dashed #94a3b8;border-radius:8px;padding:12px;margin-bottom:10px;font-size:.82rem;color:#64748b;background:#f8fafc;cursor:pointer;transition:.2s}.campo:hover{border-color:#0284c7;background:#f0f9ff}.botao{background:#cbd5e1;color:#64748b;border-radius:8px;padding:12px;text-align:center;font-weight:700;font-size:.85rem;margin-top:14px;cursor:pointer}.info{background:#fff;border-left:4px solid #0284c7;padding:12px 14px;border-radius:6px;font-size:.82rem;color:#334155;margin-top:14px;line-height:1.6;min-height:58px}
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class="wrap"&gt;
+  &lt;h2&gt;📐 Wireframe — Tela de Cadastro&lt;/h2&gt;
+  &lt;div class="phone" onclick="clicar('tela')"&gt;
+    &lt;div class="topo"&gt;&lt;h3&gt;Criar Conta&lt;/h3&gt;&lt;small&gt;Leva menos de 1 minuto&lt;/small&gt;&lt;/div&gt;
+    &lt;div class="campo" onclick="event.stopPropagation();clicar('nome')"&gt;👤 Nome completo&lt;/div&gt;
+    &lt;div class="campo" onclick="event.stopPropagation();clicar('email')"&gt;📧 E-mail&lt;/div&gt;
+    &lt;div class="campo" onclick="event.stopPropagation();clicar('senha')"&gt;🔒 Senha (mín. 8 caracteres)&lt;/div&gt;
+    &lt;div class="campo" onclick="event.stopPropagation();clicar('termos')"&gt;☐ Aceito os termos de uso&lt;/div&gt;
+    &lt;div class="botao" onclick="event.stopPropagation();clicar('botao')"&gt;CRIAR CONTA&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="info" id="info"&gt;👉 Clique em cada elemento para ver seu papel no wireframe e os requisitos que ele carrega.&lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+function clicar(k){
+  var i = document.getElementById("info");
+  if(k === "nome") i.innerHTML = "&lt;strong&gt;Campo Nome:&lt;/strong&gt; obrigatório, texto livre. Requisitos escondidos: tamanho mínimo/máximo, caracteres aceitos, mensagens de erro, se aceita nome composto.";
+  else if(k === "email") i.innerHTML = "&lt;strong&gt;Campo E-mail:&lt;/strong&gt; precisa de validação de formato. Requisito funcional (recolher) + não funcional (validar em tempo real, sem travar) + legal (proteção de dados).";
+  else if(k === "senha") i.innerHTML = "&lt;strong&gt;Campo Senha:&lt;/strong&gt; regra clara de tamanho mínimo. Se descrito como 'senha segura' é ambíguo — precisa número mínimo, maiúscula, símbolo. Dois requisitos: funcional (validar) + não funcional (criptografar).";
+  else if(k === "termos") i.innerHTML = "&lt;strong&gt;Aceite dos termos:&lt;/strong&gt; requisito legal (LGPD). Precisa guardar registro de quando o usuário aceitou (rastreabilidade). Sem isso o cadastro não pode existir.";
+  else if(k === "botao") i.innerHTML = "&lt;strong&gt;Botão CTA:&lt;/strong&gt; ação principal. Só deve estar ativo quando todos os campos estiverem válidos — requisito funcional + não funcional (feedback). Também precisa de critério de aceite: 'só ativa após preencher os 4 campos'.";
+  else i.innerHTML = "&lt;strong&gt;Tela completa:&lt;/strong&gt; este wireframe é o protótipo de baixa fidelidade. Antes de codar, valide com o time e com o usuário. Custa 5 minutos, economiza 5 dias. Cada campo esconde de 2 a 4 requisitos.";
+}
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+      </div>
+      <div class="preview-frame" id="frame-lab07"><iframe title="Preview LAB 07"></iframe></div>
+      <div class="conceitos">
+        <h4>📘 Conceitos Demonstrados</h4>
+        <ul>
+          <li>Wireframe é uma das 18 técnicas de modelagem citadas na apostila.</li>
+          <li>Baixa fidelidade = sem cores, sem imagens, só estrutura. O objetivo é conversar sobre o fluxo.</li>
+          <li>Cada campo aparentemente simples esconde <strong>2 a 4 requisitos</strong>: funcional, não funcional e legal.</li>
+        </ul>
+        <div class="observar">
+          <h5>🔍 O que Observar no Preview</h5>
+          <ul>
+            <li>Clique nos campos: quantos requisitos escondidos cada um carrega?</li>
+            <li>Este wireframe poderia ser desenhado em 5 minutos no papel — antes de gastar 5 dias em código.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- LAB 08 -->
+    <article class="lab" id="lab08" data-categoria="stake val model prio hist">
+      <div class="lab-head">
+        <span class="lab-num roxo">LAB 08</span>
+        <h2>Glossário interativo — 16 termos do Tema 04</h2>
+        <span class="categoria">Consulta Rápida</span>
+      </div>
+      <p class="desc">Todos os conceitos-chave do Tema 04 reunidos em cards clicáveis. Bom para consultar enquanto faz o desafio.</p>
+      <div class="lab-actions">
+        <button type="button" onclick="togglePreview('lab08')">🧪 Preview</button>
+        <button type="button" onclick="mostrarCodigo('lab08')">📄 Ver Código</button>
+        <button type="button" onclick="copiarLab('lab08')">📋 Copiar</button>
+        <button type="button" onclick="abrirOneCompiler('lab08')">▶️ OneCompiler</button>
+        <button type="button" onclick="baixarLab('lab08')">⬇️ Baixar</button>
+      </div>
+      <div class="code-box" id="code-lab08">
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Glossário interativo — Tema 04&lt;/title&gt;
+  &lt;style&gt;
+body{font-family:Segoe UI,sans-serif;padding:20px;background:#f8fafc;color:#0f172a;max-width:900px;margin:0 auto}h2{font-size:1.15rem;color:#0284c7;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}.card{background:#fff;border:2px solid #cbd5e1;border-top:4px solid #0284c7;border-radius:10px;padding:14px;cursor:pointer;transition:.2s}.card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(2,132,199,.15)}.card h4{font-size:.85rem;color:#0369a1;margin-bottom:4px}.card small{font-size:.74rem;color:#64748b;display:block;line-height:1.4}.card:nth-child(2n){border-top-color:#7c3aed}.card:nth-child(2n) h4{color:#7c3aed}.card:nth-child(3n){border-top-color:#10b981}.card:nth-child(3n) h4{color:#15803d}.card:nth-child(4n){border-top-color:#ea580c}.card:nth-child(4n) h4{color:#c2410c}.info{background:#e0f2fe;border-left:4px solid #0284c7;padding:14px 18px;border-radius:6px;font-size:.86rem;color:#0c4a6e;line-height:1.7;min-height:80px}
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h2&gt;📖 Glossário — Tema 04 (Análise de Requisitos)&lt;/h2&gt;
+&lt;div class="grid"&gt;
+  &lt;div class="card" data-info="Requisito é uma condição ou capacidade que o sistema deve ter para resolver o problema do usuário. Pode ser funcional (o que faz) ou não funcional (como faz)."&gt;&lt;h4&gt;Requisito&lt;/h4&gt;&lt;small&gt;Base de tudo&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="card" data-info="Stakeholder é qualquer pessoa, grupo ou organização que influencia ou é afetado pelo projeto. Categorias: primário, secundário, interno, externo."&gt;&lt;h4&gt;Stakeholder&lt;/h4&gt;&lt;small&gt;Quem se importa&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="card" data-info="Descreve O QUE o sistema faz: telas, ações, fluxos. Ex.: 'cadastrar usuário', 'emitir relatório'. Sem ele, o sistema não tem função."&gt;&lt;h4&gt;Funcional&lt;/h4&gt;&lt;small&gt;O QUE faz&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="card" data-info="Descreve COMO o sistema faz: performance, segurança, usabilidade, portabilidade. Ex.: 'responder em até 2s'. Sem ele, o sistema tem função mas é ruim."&gt;&lt;h4&gt;Não Funcional&lt;/h4&gt;&lt;small&gt;COMO faz&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="card" data-info="Decidir a ordem de implementação. Método mais comum: MoSCoW (Must, Should, Could, Won't). A priorização é dinâmica — muda a cada sprint."&gt;&lt;h4&gt;Priorização&lt;/h4&gt;&lt;small&gt;O que vem primeiro&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="card" data-info="Checar tecnicamente se o requisito está bem escrito: claro, completo, consistente, sem ambiguidade, rastreável, testável, adequado. (7 pilares)"&gt;&lt;h4&gt;Verificação&lt;/h4&gt;&lt;small&gt;Documento bom?&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="card" data-info="Confirmar com o usuário/negócio que o requisito reflete a real necessidade. Pode usar protótipos e testes de aceitação."&gt;&lt;h4&gt;Validação&lt;/h4&gt;&lt;small&gt;Produto certo?&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="card" data-info="Lista priorizada de requisitos/histórias num projeto ágil. Dinâmico: pode ser repriorizado a cada sprint."&gt;&lt;h4&gt;Backlog&lt;/h4&gt;&lt;small&gt;Lista viva&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="card" data-info="Iteração curta do ágil (1 a 4 semanas), ao final da qual uma parte pronta do software é entregue."&gt;&lt;h4&gt;Sprint&lt;/h4&gt;&lt;small&gt;Ciclo curto&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="card" data-info="Descrição curta no formato 'Como [papel], quero [ação], para [benefício]'. Substitui o requisito formal no ágil, mas NÃO elimina documentação complementar."&gt;&lt;h4&gt;História&lt;/h4&gt;&lt;small&gt;Formato ágil&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="card" data-info="Rascunho visual de tela, sem cores ou imagens reais. Serve para conversar sobre fluxo antes de codar."&gt;&lt;h4&gt;Wireframe&lt;/h4&gt;&lt;small&gt;Antes do código&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="card" data-info="Capacidade de, a partir de um requisito, chegar até o stakeholder que pediu, o teste que cobre e onde aparece no código."&gt;&lt;h4&gt;Rastreabilidade&lt;/h4&gt;&lt;small&gt;Do pedido ao teste&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="card" data-info="Técnica que combina critérios (ex.: impacto × esforço) para decidir ordem de implementação."&gt;&lt;h4&gt;Matriz&lt;/h4&gt;&lt;small&gt;Impacto × esforço&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="card" data-info="Versão visual (baixa ou alta fidelidade) do sistema. Usado para validar antes de codar — evita retrabalho."&gt;&lt;h4&gt;Protótipo&lt;/h4&gt;&lt;small&gt;Visual antes de construir&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="card" data-info="Diagrama de Fluxo de Dados: mostra como dados entram, circulam e saem do sistema, identificando processos, entidades externas e fluxos."&gt;&lt;h4&gt;DFD&lt;/h4&gt;&lt;small&gt;Dados circulando&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="card" data-info="Diagrama de Estados: mostra os estados do objeto e as transições entre eles. Ideal para pedidos: novo → pago → enviado → entregue."&gt;&lt;h4&gt;Estados&lt;/h4&gt;&lt;small&gt;Transições&lt;/small&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="info" id="info"&gt;👉 Clique em qualquer termo para ver a definição completa.&lt;/div&gt;
+&lt;script&gt;
+document.querySelectorAll(".card").forEach(function(c){c.addEventListener("click",function(){document.getElementById("info").innerHTML=c.dataset.info;});});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+      </div>
+      <div class="preview-frame" id="frame-lab08"><iframe title="Preview LAB 08"></iframe></div>
+      <div class="conceitos">
+        <h4>📘 Conceitos Demonstrados</h4>
+        <ul>
+          <li>Cobre os 16 termos mais cobrados: da base (requisito, stakeholder) até técnicas ágeis (backlog, história, wireframe).</li>
+          <li>Cada termo tem definição curta + "para que serve".</li>
+          <li>Excelente para consulta durante o desafio.</li>
+        </ul>
+        <div class="observar">
+          <h5>🔍 O que Observar no Preview</h5>
+          <ul>
+            <li>Leia em ordem e note como os termos formam a jornada completa da análise de requisitos.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- CTA FINAL -->
+    <div class="projeto-card">
+      <h2>🚀 Concluiu os Laboratórios?</h2>
+      <p>Agora volte para o Guia Rápido para revisar qualquer ponto ou avance direto para o Desafio Gamificado de 20 questões do Tema 04.</p>
+      <div class="botoes">
+        <a href="atividades.html" target="_blank">🎮 Abrir Desafio (20 Questões)</a>
+        <a href="tema04.html" target="_blank" class="sec">📚 Abrir Guia Rápido</a>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast">✅ Copiado!</div>
+
+<script>
+document.querySelectorAll('.filtro-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.filtro-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    var filtro = btn.dataset.filtro;
+    document.querySelectorAll('.lab').forEach(function(lab){
+      var cats = (lab.dataset.categoria || '').split(' ');
+      if(filtro === 'todos' || cats.indexOf(filtro) !== -1){
+        lab.style.display = '';
+      } else {
+        lab.style.display = 'none';
+      }
+    });
+  });
+});
+
+function pegarCodigo(labId){
+  var box = document.getElementById('code-' + labId);
+  if(!box) return null;
+  var pre = box.querySelector('pre');
+  if(!pre) return null;
+  return pre.textContent;
+}
+
+function mostrarCodigo(labId){
+  var box = document.getElementById('code-' + labId);
+  if(!box) return;
+  box.classList.toggle('show');
+}
+
+function decodificarEntidades(html){
+  var ta = document.createElement('textarea');
+  ta.innerHTML = html;
+  return ta.value;
+}
+
+function togglePreview(labId){
+  var frame = document.getElementById('frame-' + labId);
+  if(!frame) return;
+  var codigo = pegarCodigo(labId);
+  if(!codigo){ alert('Código do ' + labId + ' não encontrado.'); return; }
+  if(frame.classList.contains('show')){
+    frame.classList.remove('show');
+    return;
+  }
+  var codigoReal = decodificarEntidades(codigo);
+  var iframe = frame.querySelector('iframe');
+  iframe.srcdoc = codigoReal;
+  frame.classList.add('show');
+  frame.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function copiarLab(labId){
+  var codigo = pegarCodigo(labId);
+  if(!codigo){ alert('Código do ' + labId + ' não encontrado.'); return; }
+  var codigoReal = decodificarEntidades(codigo);
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(codigoReal).then(function(){
+      mostrarToast('✅ Código do ' + labId + ' copiado!');
+    }).catch(function(){ fallbackCopy(codigoReal); });
+  } else {
+    fallbackCopy(codigoReal);
+  }
+}
+
+function fallbackCopy(texto){
+  var ta = document.createElement('textarea');
+  ta.value = texto;
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); mostrarToast('✅ Código copiado!'); }
+  catch(e){ alert('Selecione o código manualmente.'); }
+  document.body.removeChild(ta);
+}
+
+function abrirOneCompiler(labId){
+  copiarLab(labId);
+  setTimeout(function(){
+    window.open('https://onecompiler.com/html', '_blank');
+  }, 400);
+}
+
+function baixarLab(labId){
+  var codigo = pegarCodigo(labId);
+  if(!codigo){ alert('Código do ' + labId + ' não encontrado.'); return; }
+  var codigoReal = decodificarEntidades(codigo);
+  var blob = new Blob([codigoReal], {type:'text/html;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = labId + '.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  mostrarToast('⬇️ Download iniciado: ' + labId + '.html');
+}
+
+function mostrarToast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2500);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 Tema 04 • Análise de Requisitos — Guia Rápido</title>
+<style>
+  :root{
+    --bg:#0b1220; --surface:#151f36; --surface-2:#1c2a44;
+    --primary:#38bdf8; --primary-dark:#0284c7; --accent:#f59e0b;
+    --purple:#8b5cf6; --pink:#ec4899; --ok:#10b981; --no:#ef4444;
+    --text:#f8fafc; --text-muted:#cbd5e1; --border:#2a3854;
+    --radius:16px; --trans:all .2s ease;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:radial-gradient(circle at 10% 12%,#1e1b4b 0%,var(--bg) 65%);
+    color:var(--text);min-height:100vh;line-height:1.6;padding:20px 14px 80px;}
+  .container{max-width:900px;margin:0 auto;}
+  .header{background:linear-gradient(135deg,#4c1d95 0%,#0369a1 45%,#0284c7 100%);
+    border-radius:var(--radius);padding:28px 22px;text-align:center;
+    box-shadow:0 12px 35px rgba(0,0,0,.4);margin-bottom:18px;}
+  .header h1{font-size:clamp(1.3rem,3.5vw,1.7rem);font-weight:900;letter-spacing:-.5px;
+    color:#fff;margin-bottom:6px;}
+  .header h1 span{color:#fef08a;}
+  .header p{color:#e0f2fe;font-size:.9rem;max-width:680px;margin:0 auto;}
+  .header .aviso{margin-top:12px;font-size:.76rem;color:#fef08a;opacity:.9;}
+  .tabs-nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:16px;scrollbar-width:thin;}
+  .tab-btn{background:var(--surface);color:var(--text-muted);border:1px solid var(--border);
+    padding:9px 14px;border-radius:30px;font-size:.78rem;font-weight:700;
+    cursor:pointer;white-space:nowrap;transition:var(--trans);font-family:inherit;}
+  .tab-btn:hover{color:#fff;background:var(--surface-2);}
+  .tab-btn.active{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;
+    border-color:var(--primary);box-shadow:0 0 12px rgba(56,189,248,.4);}
+  .tab-content{display:none;animation:fade .25s ease;}
+  .tab-content.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+  .card{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);
+    padding:22px 20px;margin-bottom:16px;box-shadow:0 8px 22px rgba(0,0,0,.3);}
+  .card h2{font-size:1.15rem;color:#fff;margin-bottom:12px;display:flex;align-items:center;
+    gap:10px;border-left:5px solid var(--primary);padding-left:12px;line-height:1.35;}
+  .card h3{font-size:.92rem;color:var(--primary);margin:16px 0 6px;display:flex;align-items:center;gap:6px;}
+  .card h3:first-of-type{margin-top:0;}
+  .card p{color:var(--text-muted);font-size:.9rem;margin-bottom:8px;}
+  .card p strong{color:#fff;}
+  .card ul{padding-left:20px;color:var(--text-muted);font-size:.88rem;line-height:1.7;margin-bottom:8px;}
+  .card li strong{color:#fff;}
+  .bloco{background:#0f182c;border:1px solid var(--border);border-left:4px solid var(--primary);
+    border-radius:10px;padding:14px 16px;margin:10px 0;}
+  .bloco.oque{border-left-color:var(--primary);}
+  .bloco.porque{border-left-color:var(--accent);}
+  .bloco.exemplo{border-left-color:var(--ok);}
+  .bloco .tag{font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.5px;
+    display:block;margin-bottom:6px;}
+  .bloco.oque .tag{color:var(--primary);}
+  .bloco.porque .tag{color:var(--accent);}
+  .bloco.exemplo .tag{color:var(--ok);}
+  .bloco p,.bloco ul{font-size:.86rem;color:var(--text-muted);margin-bottom:4px;}
+  .bloco p:last-child,.bloco ul:last-child{margin-bottom:0;}
+  .bloco strong{color:#fff;}
+  .mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:10px 0;}
+  .mini{background:#0f182c;border:1px solid var(--border);border-radius:8px;padding:10px 12px;}
+  .mini strong{font-size:.84rem;color:#fff;display:block;margin-bottom:2px;}
+  .mini small{font-size:.76rem;color:var(--text-muted);line-height:1.4;display:block;}
+  .callout{background:rgba(56,189,248,.1);border-left:4px solid var(--primary);
+    border-radius:8px;padding:10px 14px;font-size:.84rem;color:#e0f2fe;
+    line-height:1.6;margin:10px 0;}
+  .callout strong{color:#fff;}
+  .callout.aviso{background:rgba(245,158,11,.1);border-left-color:var(--accent);color:#fef3c7;}
+  .links-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+  .link-lab{display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,.12);
+    border:1px solid var(--ok);color:#d1fae5;padding:6px 14px;border-radius:20px;
+    font-size:.78rem;font-weight:800;text-decoration:none;transition:var(--trans);}
+  .link-lab:hover{background:rgba(16,185,129,.25);color:#fff;}
+  .footer-card{background:var(--surface);border-radius:var(--radius);padding:20px;
+    margin-top:20px;text-align:center;border:2px solid var(--border);}
+  .footer-card h4{font-size:.9rem;color:#fff;margin-bottom:8px;}
+  .footer-card p{font-size:.82rem;color:var(--text-muted);margin-bottom:12px;}
+  .footer-acoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+  .footer-card a{display:inline-flex;align-items:center;gap:8px;background:#0f182c;
+    border:1px solid var(--primary);padding:10px 18px;border-radius:10px;
+    color:var(--text);text-decoration:none;font-size:.84rem;font-weight:700;transition:var(--trans);}
+  .footer-card a:hover{background:#0c2a45;border-color:#38bdf8;}
+  .footer-card a.sec{border-color:var(--ok);}
+  .footer-card a.sec:hover{background:#0d1e1b;border-color:#34d399;}
+  @media (max-width:600px){
+    .card{padding:16px 14px;}
+    .card h2{font-size:1rem;}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="header">
+    <h1>📚 Tema <span>04</span> • Análise de Requisitos</h1>
+    <p>Guia rápido para consultar durante a aula. Cada aba entrega o essencial: o que é, por que importa e um exemplo do mundo real.</p>
+    <div class="aviso">⏱️ Leitura completa: ~10 min • Base: apostila oficial Proz • Depois, pratique nos Labs e no Desafio.</div>
+  </header>
+
+  <nav class="tabs-nav">
+    <button class="tab-btn active" data-aba="aba-stake">👥 1. Stakeholders</button>
+    <button class="tab-btn" data-aba="aba-tipos">📋 2. Tipos de Requisitos</button>
+    <button class="tab-btn" data-aba="aba-doc">📝 3. Documentação</button>
+    <button class="tab-btn" data-aba="aba-prio">🎯 4. Priorização</button>
+    <button class="tab-btn" data-aba="aba-val">✅ 5. Validação</button>
+    <button class="tab-btn" data-aba="aba-model">📐 6. Modelagem</button>
+    <button class="tab-btn" data-aba="aba-ageis">🏃 7. Metodologias Ágeis</button>
+  </nav>
+
+  <!-- ABA 1 — STAKEHOLDERS -->
+  <div id="aba-stake" class="tab-content active">
+    <section class="card">
+      <h2>👥 Stakeholders e Identificação de Requisitos</h2>
+      <div class="bloco oque">
+        <span class="tag">O que é</span>
+        <p>Stakeholders são <strong>todas as pessoas, grupos ou organizações</strong> com interesse (direto ou indireto) no projeto. Inclui quem usa, quem paga, quem aprova e quem mantém. Antes de perguntar "o que o app faz?", a pergunta é "quem se importa com esse app?".</p>
+      </div>
+      <div class="bloco porque">
+        <span class="tag">Por que importa</span>
+        <p>Se um stakeholder-chave é esquecido no início, ele aparece no final reclamando. Custa muito mais consertar depois. Identificar cedo = menos retrabalho e mais chance de o produto ser usado de verdade.</p>
+      </div>
+      <div class="bloco exemplo">
+        <span class="tag">Exemplo rápido</span>
+        <p>App de delivery de comida no bairro:</p>
+        <ul>
+          <li><strong>Primário:</strong> cliente final, restaurante, entregador.</li>
+          <li><strong>Secundário:</strong> prefeitura (regras de trânsito, ISS), Procon, concorrentes.</li>
+          <li><strong>Interno:</strong> equipe de dev, suporte, financeiro.</li>
+          <li><strong>Externo:</strong> meio de pagamento (Pix, cartão), provedor de mapa.</li>
+        </ul>
+      </div>
+      <div class="callout">
+        <strong>Ferramentas citadas na apostila:</strong> mapa de stakeholders, análise poder × interesse (quem manda muito e se importa muito = prioridade máxima) e análise SWOT do projeto.
+      </div>
+      <div class="callout aviso">
+        <strong>Nuance:</strong> a divisão primário = "impactado direto" / secundário = "indireto" é a da apostila. Na literatura clássica (Freeman, Mitchell), primário é também quem <em>tem poder de afetar</em> o projeto — o que pode incluir um órgão regulador em alguns contextos.
+      </div>
+      <div class="links-row">
+        <a href="lab.html#lab01" class="link-lab">🧪 Praticar no Lab 01 (Mapa ativo de Stakeholders)</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- ABA 2 — TIPOS -->
+  <div id="aba-tipos" class="tab-content">
+    <section class="card">
+      <h2>📋 Tipos de Requisitos (12 categorias)</h2>
+      <div class="bloco oque">
+        <span class="tag">O que é</span>
+        <p>Requisitos se dividem em <strong>12 categorias</strong> que a apostila lista. Cada uma responde a uma pergunta diferente do projeto.</p>
+        <div class="mini-grid">
+          <div class="mini"><strong>⚙️ Funcionais</strong><small>O que o sistema FAZ (ações, telas, fluxos).</small></div>
+          <div class="mini"><strong>🎨 Não Funcionais</strong><small>Como faz: performance, segurança, usabilidade.</small></div>
+          <div class="mini"><strong>🙋 De Usuário</strong><small>O que o usuário espera, em linguagem dele.</small></div>
+          <div class="mini"><strong>🖥️ De Sistema</strong><small>Tradução técnica do requisito de usuário.</small></div>
+          <div class="mini"><strong>💼 De Negócio</strong><small>Metas e objetivos da empresa.</small></div>
+          <div class="mini"><strong>🔌 De Interface</strong><small>Integração com outros sistemas e APIs.</small></div>
+          <div class="mini"><strong>⚡ De Desempenho</strong><small>Tempo de resposta, velocidade, carga.</small></div>
+          <div class="mini"><strong>🔒 De Segurança</strong><small>Login, autenticação, criptografia.</small></div>
+          <div class="mini"><strong>👐 De Usabilidade</strong><small>Facilidade de uso e aprendizado.</small></div>
+          <div class="mini"><strong>🔧 De Manutenção</strong><small>Facilidade de atualizar o sistema.</small></div>
+          <div class="mini"><strong>⚖️ Legais</strong><small>LGPD, regras do setor, conformidade.</small></div>
+          <div class="mini"><strong>🌍 Ambientais</strong><small>Restrições de hardware, local, clima.</small></div>
+        </div>
+      </div>
+      <div class="bloco porque">
+        <span class="tag">Por que importa</span>
+        <p>Requisito funcional sem não funcional vira app lento. Requisito legal esquecido vira multa. Requisito de negócio esquecido vira projeto bonito que ninguém paga.</p>
+      </div>
+      <div class="bloco exemplo">
+        <span class="tag">Exemplo rápido</span>
+        <p>Aplicativo de reserva de restaurante:</p>
+        <ul>
+          <li><strong>Funcional:</strong> "o usuário escolhe data, hora e número de pessoas".</li>
+          <li><strong>Não funcional:</strong> "a resposta do sistema em até 2 segundos".</li>
+          <li><strong>Usabilidade:</strong> "em 3 toques, o usuário confirma a reserva".</li>
+          <li><strong>Legal:</strong> "guardar dados conforme LGPD".</li>
+        </ul>
+      </div>
+      <div class="callout aviso">
+        <strong>Contexto:</strong> a taxonomia de 12 tipos é a da apostila Proz. Frameworks como BABOK ou IEEE 830 usam classificações diferentes (funcional × não funcional, por exemplo, sem separar "de desempenho" ou "de segurança" como categorias próprias).
+      </div>
+    </section>
+  </div>
+
+  <!-- ABA 3 — DOCUMENTAÇÃO -->
+  <div id="aba-doc" class="tab-content">
+    <section class="card">
+      <h2>📝 Documentação de Requisitos</h2>
+      <div class="bloco oque">
+        <span class="tag">O que é</span>
+        <p>É <strong>registrar por escrito</strong> tudo o que foi combinado sobre o sistema: o que faz, para quem, com qual prioridade, com quais restrições. Um documento vivo, atualizado sempre.</p>
+      </div>
+      <div class="bloco porque">
+        <span class="tag">Por que importa</span>
+        <p>Sem documentação, cada um "lembra" de uma coisa diferente. Documento é o contrato entre time e cliente. Também serve para novas pessoas entenderem o projeto sem precisar adivinhar.</p>
+      </div>
+      <div class="bloco exemplo">
+        <span class="tag">Os 10 pilares da documentação (apostila)</span>
+        <ul>
+          <li><strong>Formato e Estrutura:</strong> títulos, descrição, prioridade, categoria.</li>
+          <li><strong>Descrição Detalhada:</strong> clara, sem "vago".</li>
+          <li><strong>Categorização:</strong> funcional, não funcional, prioridade, impacto.</li>
+          <li><strong>Rastreabilidade:</strong> qual stakeholder pediu → qual requisito.</li>
+          <li><strong>Exemplos e Cenários:</strong> mostram o requisito em ação.</li>
+          <li><strong>Revisões e Aprovações:</strong> registro oficial "aprovado".</li>
+          <li><strong>Prototipagem:</strong> wireframes quando precisar.</li>
+          <li><strong>Versionamento:</strong> v1, v2, v3 — não se perde o histórico.</li>
+          <li><strong>Audiência-alvo:</strong> escrito para técnico E para não técnico lerem.</li>
+          <li><strong>Manutenção Contínua:</strong> documento vivo, não engavetado.</li>
+        </ul>
+      </div>
+      <div class="links-row">
+        <a href="lab.html#lab05" class="link-lab">🧪 Praticar no Lab 05 (Documento rastreável)</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- ABA 4 — PRIORIZAÇÃO -->
+  <div id="aba-prio" class="tab-content">
+    <section class="card">
+      <h2>🎯 Análise e Priorização de Requisitos</h2>
+      <div class="bloco oque">
+        <span class="tag">O que é</span>
+        <p>É decidir <strong>o que fazer primeiro</strong>. Nem tudo cabe no prazo, no orçamento e no time atual. Priorização define a ordem certa.</p>
+      </div>
+      <div class="bloco porque">
+        <span class="tag">Por que importa</span>
+        <p>Time inteiro gasto no requisito "legal, mas não urgente" é tempo que não vai para o que destrava o valor. Priorizar é economizar energia.</p>
+      </div>
+      <div class="bloco exemplo">
+        <span class="tag">MoSCoW — o método mais direto</span>
+        <div class="mini-grid">
+          <div class="mini"><strong>M — Must have</strong><small>Sem isso, não lança. Ex: login, cadastro.</small></div>
+          <div class="mini"><strong>S — Should have</strong><small>Importante, mas funciona sem. Ex: filtro de busca.</small></div>
+          <div class="mini"><strong>C — Could have</strong><small>Desejável. Ex: avatar personalizado.</small></div>
+          <div class="mini"><strong>W — Won't have</strong><small>Fica para próxima versão. Ex: tema escuro.</small></div>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Regra prática:</strong> no MVP do app de tarefas, "criar tarefa" é M, "compartilhar lista com colega" é S, "sons ao concluir tarefa" é C.
+      </div>
+      <div class="links-row">
+        <a href="lab.html#lab03" class="link-lab">🧪 Praticar no Lab 03 (Matriz MoSCoW)</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- ABA 5 — VALIDAÇÃO -->
+  <div id="aba-val" class="tab-content">
+    <section class="card">
+      <h2>✅ Validação vs Verificação</h2>
+      <div class="bloco oque">
+        <span class="tag">O que é</span>
+        <p>Duas perguntas parecidas que MUITA gente confunde:</p>
+        <div class="mini-grid">
+          <div class="mini"><strong>🔍 Verificação</strong><small>"Construímos o produto certo — do jeito certo?" Requisito está bem escrito? Sem ambiguidade? Testável?</small></div>
+          <div class="mini"><strong>🎯 Validação</strong><small>"Construímos o produto certo?" Requisito reflete a real necessidade do usuário? Faz sentido pro negócio?</small></div>
+        </div>
+      </div>
+      <div class="bloco porque">
+        <span class="tag">Por que importa</span>
+        <p>Sem verificação, o requisito é ambíguo e cada dev implementa diferente. Sem validação, você entrega algo perfeito tecnicamente — mas que ninguém queria.</p>
+      </div>
+      <div class="bloco exemplo">
+        <span class="tag">Checklist da Verificação (7 itens)</span>
+        <ul>
+          <li><strong>Correção:</strong> está claro, sem erro?</li>
+          <li><strong>Completude:</strong> tudo o que precisa está coberto?</li>
+          <li><strong>Consistência:</strong> um requisito não contradiz outro?</li>
+          <li><strong>Não ambiguidade:</strong> só tem uma interpretação possível?</li>
+          <li><strong>Rastreabilidade:</strong> dá pra rastrear até o stakeholder?</li>
+          <li><strong>Testabilidade:</strong> dá pra testar de forma binária (passa/falha)?</li>
+          <li><strong>Adequação:</strong> faz sentido para o sistema?</li>
+        </ul>
+      </div>
+      <div class="links-row">
+        <a href="lab.html#lab04" class="link-lab">🧪 Praticar no Lab 04 (Checklist de Verificação)</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- ABA 6 — MODELAGEM -->
+  <div id="aba-model" class="tab-content">
+    <section class="card">
+      <h2>📐 Técnicas de Modelagem e Visualização</h2>
+      <div class="bloco oque">
+        <span class="tag">O que é</span>
+        <p>É <strong>desenhar o sistema</strong> em vez de só descrever em texto. A apostila lista <strong>18 técnicas</strong>. Abaixo destacamos as <strong>8 mais usadas no dia a dia</strong> — as outras 10 (mapas mentais, matrizes de decisão, visualizações de dados em tempo real, diagramas de interação de interfaces, entre outras) seguem a mesma lógica de representar visualmente algo abstrato.</p>
+        <div class="mini-grid">
+          <div class="mini"><strong>🎭 Casos de Uso</strong><small>Quem faz o quê com o sistema.</small></div>
+          <div class="mini"><strong>🌊 Fluxo de Dados (DFD)</strong><small>Como os dados entram, circulam e saem.</small></div>
+          <div class="mini"><strong>🔁 Diagrama de Sequência</strong><small>Ordem das interações entre componentes.</small></div>
+          <div class="mini"><strong>🎬 Diagrama de Estados</strong><small>Estados de um pedido: novo → pago → enviado.</small></div>
+          <div class="mini"><strong>🔗 Entidade-Relacionamento</strong><small>Estrutura do banco: usuário → pedido → item.</small></div>
+          <div class="mini"><strong>🖼️ Wireframes</strong><small>Rascunho visual das telas antes de codar.</small></div>
+          <div class="mini"><strong>🧩 Classes</strong><small>Objetos do sistema e suas relações.</small></div>
+          <div class="mini"><strong>📊 Gantt / Cronograma</strong><small>Atividades ao longo do tempo.</small></div>
+        </div>
+      </div>
+      <div class="bloco porque">
+        <span class="tag">Por que importa</span>
+        <p>Um wireframe mal desenhado custa 3 minutos. Um layout mal programado custa 3 dias. Ver antes de construir economiza tempo e evita retrabalho.</p>
+      </div>
+      <div class="bloco exemplo">
+        <span class="tag">Exemplo rápido</span>
+        <p>App de pizzaria: wireframe da tela de pedido (caso de uso), diagrama de estados do pedido (novo → preparando → saiu para entrega → entregue), ER das entidades (Cliente, Pedido, Item).</p>
+      </div>
+      <div class="links-row">
+        <a href="lab.html#lab06" class="link-lab">🧪 Lab 06 (Fluxograma)</a>
+        <a href="lab.html#lab07" class="link-lab">🧪 Lab 07 (Wireframe)</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- ABA 7 — ÁGEIS -->
+  <div id="aba-ageis" class="tab-content">
+    <section class="card">
+      <h2>🏃 Análise de Requisitos nas Metodologias Ágeis</h2>
+      <div class="bloco oque">
+        <span class="tag">O que é</span>
+        <p>No mundo ágil (Scrum, Kanban, XP), requisito vira <strong>história de usuário</strong>, entra em um <strong>backlog priorizado</strong> e é entregue em <strong>sprints curtas</strong> — geralmente 1 a 4 semanas.</p>
+      </div>
+      <div class="bloco porque">
+        <span class="tag">Por que importa</span>
+        <p>Diferente do modelo tradicional (documento gigante, entrega no final), no ágil o cliente vê resultado a cada sprint e ajusta o rumo. Menos risco, mais valor entregue.</p>
+      </div>
+      <div class="bloco exemplo">
+        <span class="tag">História de usuário bem escrita</span>
+        <p><strong>Como</strong> um cliente da pizzaria, <strong>eu quero</strong> salvar meu endereço favorito, <strong>para</strong> fazer o próximo pedido em 3 toques.</p>
+        <p>Critério de aceite: "endereço aparece no checkout ao clicar em 'usar endereço salvo'".</p>
+      </div>
+      <div class="callout">
+        <strong>Os 12 pontos do ágil (apostila), em lista:</strong>
+        <ol style="padding-left:20px;margin:6px 0 0;">
+          <li>Envolvimento constante dos stakeholders</li>
+          <li>Backlog dinâmico e vivo</li>
+          <li>Histórias de usuário curtas</li>
+          <li>Sprints com duração fixa</li>
+          <li>Refinamento antes da sprint</li>
+          <li>Priorização dinâmica</li>
+          <li>Entrega incremental</li>
+          <li>Time multifuncional</li>
+          <li>Feedback contínuo</li>
+          <li>Flexibilidade a mudanças</li>
+          <li>Foco em valor para o cliente</li>
+          <li>Retrospectiva após cada ciclo</li>
+        </ol>
+      </div>
+      <div class="callout aviso">
+        <strong>Ágil ≠ sem documentação.</strong> Times ágeis ainda documentam — ADRs (decisões de arquitetura), wikis e contratos continuam existindo. O que muda é o <em>formato</em> (histórias curtas em vez de documento gigante) e a <em>cadência</em> (contínua em vez de uma vez só).
+      </div>
+      <div class="links-row">
+        <a href="lab.html#lab02" class="link-lab">🧪 Praticar no Lab 02 (Gerador de História)</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- CTA FINAL -->
+  <div class="footer-card">
+    <h4>🚀 Pronto para praticar e testar?</h4>
+    <p>Você viu o essencial do Tema 04. Agora faça os laboratórios interativos ou avance para o desafio de 20 questões.</p>
+    <div class="footer-acoes">
+      <a href="atividades.html" target="_blank">🎮 Abrir Desafio (20 Questões)</a>
+      <a href="lab.html" target="_blank" class="sec">💻 Abrir Laboratórios Práticos</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function ativarAba(id){
+  var btn = document.querySelector('.tab-btn[data-aba="' + id + '"]');
+  var alvo = document.getElementById(id);
+  if(!btn || !alvo) return false;
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.querySelectorAll('.tab-content').forEach(function(c){ c.classList.remove('active'); });
+  btn.classList.add('active');
+  alvo.classList.add('active');
+  return true;
+}
+
+function navegarAba(id, atualizarHash){
+  if(!ativarAba(id)) return;
+  if(atualizarHash && history.pushState){ history.pushState({aba:id}, '', '#' + id); }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.querySelectorAll('.tab-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){ navegarAba(btn.dataset.aba, true); });
+});
+
+window.addEventListener('popstate', function(e){
+  var id = (e.state && e.state.aba) || (window.location.hash ? window.location.hash.substring(1) : 'aba-stake');
+  ativarAba(id || 'aba-stake');
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+window.addEventListener('DOMContentLoaded', function(){
+  if(window.location.hash){
+    var id = window.location.hash.substring(1);
+    ativarAba(id);
+    if(history.replaceState){ history.replaceState({aba:id}, '', '#' + id); }
+  } else if(history.replaceState){
+    history.replaceState({aba:'aba-stake'}, '', '#' + 'aba-stake');
+  }
+});
+</script>
+</body>
+</html>
