@@ -686,12 +686,19 @@ function checkSort(qIdx) {
   var q = DATABASE[qIdx];
   var list = document.getElementById('sort-list-' + qIdx);
   var items = Array.from(list.children);
+
+  // ✅ CORREÇÃO: fallback caso a questão não defina correctOrder explicitamente.
+  // A ordem declarada em `items` é considerada a ordem correta.
+  var correctOrder = (q.correctOrder && q.correctOrder.length === q.items.length)
+    ? q.correctOrder
+    : q.items.map(function(_, i){ return i; });
+
   var isOk = true;
   var respostaDada = [];
   items.forEach(function(c, i){
     var pos = parseInt(c.dataset.pos, 10);
     respostaDada.push((i + 1) + '. ' + q.items[pos]);
-    if (pos === q.correctOrder[i]) c.classList.add('correct-pos');
+    if (pos === correctOrder[i]) c.classList.add('correct-pos');
     else { c.classList.add('wrong-pos'); isOk = false; }
   });
   list.querySelectorAll('button').forEach(function(b){ b.disabled = true; });
